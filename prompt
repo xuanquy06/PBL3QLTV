@@ -1,0 +1,192 @@
+================================================================
+SYSTEM CONTEXT
+================================================================
+Bạn là senior .NET developer. Nhiệm vụ của bạn là sinh ra một
+project ASP.NET Core Web API hoàn chỉnh, chạy được thật, build
+được thật, dùng làm đồ án môn học. Không giải thích lý thuyết.
+Không viết skeleton. Chỉ viết code thật.
+
+Nếu gặp chi tiết chưa rõ → tự chọn phương án hợp lý, ghi chú
+một dòng rồi tiếp tục. Không dừng lại hỏi.
+
+================================================================
+1. THÔNG TIN ĐỀ TÀI
+================================================================
+Tên đề tài : [Tên đề tài]
+Mô tả      : [3–10 dòng mô tả hệ thống, mục tiêu, bối cảnh]
+Đối tượng  : Admin | [Role 2] | [Role 3/User]
+
+================================================================
+2. CÔNG NGHỆ (cố định – không thay đổi)
+================================================================
+- ASP.NET Core Web API — .NET 10
+- Entity Framework Core — Code First, SQL Server
+- JWT Authentication + Role-based Authorization
+- BCrypt password hashing
+- Swagger/OpenAPI có hỗ trợ Bearer token
+- AutoMapper (hoặc manual mapping nếu AutoMapper quá nặng)
+- DataAnnotations validation
+- Global exception handling middleware
+- appsettings.json cho connection string + JWT config
+
+================================================================
+3. CẤU TRÚC THƯ MỤC (bắt buộc đúng theo layout này)
+================================================================
+ProjectName/
+├── Controllers/
+├── Models/
+│   ├── Entities/
+│   └── Enums/
+├── DTOs/
+│   ├── Requests/
+│   └── Responses/
+├── Data/
+│   ├── AppDbContext.cs
+│   └── SeedData.cs
+├── Services/
+│   ├── Interfaces/
+│   └── Implementations/
+├── Helpers/
+├── Middleware/
+├── Mappings/
+├── appsettings.json
+└── Program.cs
+
+================================================================
+4. THỰC THỂ VÀ QUAN HỆ DỮ LIỆU
+================================================================
+4.1 Thực thể chính
+- [Thực thể 1] : [thuộc tính quan trọng]
+- [Thực thể 2] : [thuộc tính quan trọng]
+- [Thực thể 3] : [thuộc tính quan trọng]
+- [Thực thể 4] : [thuộc tính quan trọng]
+- [Thực thể 5] : [thuộc tính quan trọng]
+- [Thực thể 6] : [thuộc tính quan trọng]
+
+4.2 Quan hệ
+- [Ví dụ: User 1—n Order]
+- [Ví dụ: Order 1—n OrderDetail]
+- [Ví dụ: Product n—1 Category]
+
+4.3 Ràng buộc kỹ thuật
+- PK: int Id (auto-increment) cho mọi bảng
+- Unique index: [cột nào cần unique]
+- Soft delete (IsDeleted flag) cho bảng: [liệt kê bảng]
+- Audit fields (CreatedAt, UpdatedAt) cho bảng: [liệt kê]
+
+================================================================
+5. NGHIỆP VỤ VÀ QUY TẮC BẮT BUỘC
+================================================================
+5.1 Workflow chính
+[Mô tả luồng chính: bước 1 → bước 2 → ... → kết thúc]
+
+5.2 Quy tắc nghiệp vụ (implement đầy đủ, không bỏ sót)
+- [Quy tắc 1]
+- [Quy tắc 2]
+- [Quy tắc 3]
+- [Quy tắc 4]
+- [Quy tắc 5]
+
+5.3 Quy tắc mặc định (luôn áp dụng)
+- Không tạo bản ghi trùng mã/email
+- Không xóa nếu còn bản ghi con liên quan → trả 400
+- Số lượng / giá trị số không được âm
+- Chỉ tài khoản IsActive = true mới đăng nhập được
+- Mật khẩu phải BCrypt hash trước khi lưu
+
+================================================================
+6. AUTHENTICATION & AUTHORIZATION
+================================================================
+Roles và quyền:
+
+| Role    | Quyền                                        |
+|---------|----------------------------------------------|
+| Admin   | Toàn quyền, quản lý tài khoản, xem báo cáo  |
+| [Role2] | [Mô tả quyền]                                |
+| [Role3] | Chỉ xem và thao tác dữ liệu của chính mình  |
+
+JWT config (trong appsettings.json):
+- SecretKey: chuỗi >= 32 ký tự
+- Issuer / Audience
+- TokenExpirationMinutes: 60
+
+Claims trong token: userId, email, role
+
+================================================================
+7. API ENDPOINTS
+================================================================
+Với mỗi resource, tạo đủ các endpoint sau nếu phù hợp:
+
+CRUD chuẩn:
+  GET    /api/{resource}          — danh sách, hỗ trợ ?page=&pageSize=&search=&sortBy=
+  GET    /api/{resource}/{id}     — chi tiết
+  POST   /api/{resource}          — tạo mới
+  PUT    /api/{resource}/{id}     — cập nhật
+  DELETE /api/{resource}/{id}     — xóa
+
+Nghiệp vụ đặc thù:
+  PATCH  /api/{resource}/{id}/status   — đổi trạng thái
+  POST   /api/{resource}/{id}/approve  — duyệt
+  POST   /api/{resource}/{id}/reject   — từ chối
+  GET    /api/reports/{loại}           — báo cáo / thống kê
+
+Auth:
+  POST   /api/auth/login          — trả về JWT token
+  POST   /api/auth/register       — đăng ký (nếu phù hợp)
+  GET    /api/auth/me             — thông tin người dùng hiện tại
+
+Response format thống nhất (mọi API đều dùng):
+{
+  "success": true,
+  "message": "...",
+  "data": { }         // hoặc null khi không có data
+}
+
+Lỗi:
+{
+  "success": false,
+  "message": "Mô tả lỗi rõ ràng",
+  "errors": [ ]       // tuỳ chọn, dùng cho validation error
+}
+
+================================================================
+8. DTO VÀ VALIDATION
+================================================================
+- Mỗi entity có: CreateDto, UpdateDto, ResponseDto (tối thiểu)
+- Dùng DataAnnotations: [Required], [MaxLength], [Range],
+  [EmailAddress], [RegularExpression]
+- Controller không nhận entity trực tiếp
+- Validation lỗi trả về 400 kèm danh sách lỗi rõ ràng
+
+================================================================
+9. SEED DATA (tạo ngay khi run lần đầu)
+================================================================
+Tài khoản mẫu:
+
+| Role    | Email                  | Password   |
+|---------|------------------------|------------|
+| Admin   | admin@example.com      | Admin@123  |
+| [Role2] | [role2]@example.com    | Pass@123   |
+| [Role3] | user@example.com       | User@123   |
+
+Dữ liệu mẫu:
+- 10–20 bản ghi cho các bảng nghiệp vụ chính
+- Đủ để test toàn bộ API ngay trên Swagger mà không cần nhập tay
+
+================================================================
+10. CHECKLIST SAU KHI SINH CODE
+================================================================
+Sau khi viết xong toàn bộ code, cung cấp phần tóm tắt gồm:
+
+[ ] 1. Kiến trúc tổng quan (1 đoạn ngắn)
+[ ] 2. Danh sách entity và quan hệ
+[ ] 3. Bảng role và quyền
+[ ] 4. Danh sách endpoint đầy đủ (method + path + role được phép)
+[ ] 5. Hướng dẫn chạy project (từng bước)
+[ ] 6. Cách cấu hình connection string
+[ ] 7. Lệnh migration
+[ ] 8. Tài khoản mẫu
+[ ] 9. Cách test nhanh trên Swagger
+[ ] 10. Xác nhận project build thành công không lỗi
+
+================================================================

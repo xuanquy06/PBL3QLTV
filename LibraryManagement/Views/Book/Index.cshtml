@@ -1,0 +1,125 @@
+@model List<LibraryManagement.Models.Entities.Sach>
+@using LibraryManagement.Models.Enums
+
+@{
+    ViewData["Title"] = "Danh sách sách";
+    var keyword = ViewBag.Keyword as string ?? "";
+    var category = ViewBag.Category as string ?? "";
+    var categories = ViewBag.Categories as List<string> ?? new List<string>();
+}
+
+<div class="book-page">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <div class="filter-panel">
+                <h4>📂 Bộ lọc sách</h4>
+
+                <form method="get" asp-controller="Book" asp-action="Index">
+                    <div class="mb-3">
+                        <input id="bookSearchInput"
+                               name="keyword"
+                               type="text"
+                               class="form-control"
+                               placeholder="Tìm theo tên sách..."
+                               value="@keyword" />
+                    </div>
+
+                    <div class="category-radio-list">
+                        <label>
+                            <input type="radio" name="category" value="" @(string.IsNullOrEmpty(category) ? "checked" : null) />
+                            Tất cả
+                        </label>
+
+                        @foreach (var item in categories)
+                        {
+                            <label>
+                                <input type="radio" name="category" value="@item" @(category == item ? "checked" : null) />
+                                @item
+                            </label>
+                        }
+                    </div>
+
+                    <div class="mt-3 d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+                        <a asp-action="Index" class="btn btn-secondary">Xoá bộ lọc</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="book-list-header">
+                <div>
+                    <h2 class="fw-bold text-primary mb-1">📚 Danh sách sách</h2>
+                    <p class="text-muted mb-0">Tìm kiếm theo tên sách và lọc theo thể loại.</p>
+                </div>
+
+                @if (Context.Session.GetString("VaiTro") == VaiTroHeThong.Admin || Context.Session.GetString("VaiTro") == VaiTroHeThong.ThuThu)
+                {
+                    <a asp-action="Create" class="btn btn-primary">+ Thêm sách</a>
+                }
+            </div>
+
+            @if (!Model.Any())
+            {
+                <div class="alert alert-warning mt-4">Không tìm thấy sách phù hợp.</div>
+            }
+            else
+            {
+                <div class="row g-4 mt-1">
+                    @foreach (var sach in Model)
+                    {
+                        <div class="col-md-6 col-xl-4">
+                            <div class="book-showcase-card">
+                                <div class="book-showcase-cover d-flex align-items-center justify-content-center overflow-hidden">
+                                    @if (!string.IsNullOrWhiteSpace(sach.ImagePath))
+                                    {
+                                        <img src="@sach.ImagePath" alt="@sach.TenSach" style="width:100%; height:100%; object-fit:cover;" />
+                                    }
+                                    else
+                                    {
+                                        <span>📘</span>
+                                    }
+                                </div>
+
+                                <div class="book-showcase-content">
+                                    <h5>@sach.TenSach</h5>
+                                    <div class="book-card-rating">
+                                        <div class="book-card-stars" aria-label="Danh gia sach">
+                                            @for (var star = 1; star <= 5; star++)
+                                            {
+                                                <span class="@(star <= Math.Round(sach.DiemTrungBinh, MidpointRounding.AwayFromZero) ? "filled" : string.Empty)">&#9733;</span>
+                                            }
+                                        </div>
+                                        <span class="book-card-rating-text">
+                                            @(sach.TongDanhGia > 0
+                                                ? $"{sach.DiemTrungBinh:0.0} ({sach.TongDanhGia} đánh giá)"
+                                                : "Chưa có đánh giá")
+                                        </span>
+                                    </div>
+                                    <p><strong>Tác giả:</strong> @sach.TacGia</p>
+                                    <p><strong>Thể loại:</strong> @(string.IsNullOrWhiteSpace(sach.TheLoai) ? "Chưa cập nhật" : sach.TheLoai)</p>
+                                    <p><strong>NXB:</strong> @(string.IsNullOrWhiteSpace(sach.NhaXuatBan) ? "Chưa cập nhật" : sach.NhaXuatBan)</p>
+
+                                    <p><strong>Số lượng:</strong> @sach.TongSoCuon quyển</p>
+                                    <p><strong>Vị trí:</strong> @(string.IsNullOrWhiteSpace(sach.ViTri) ? "Chưa cập nhật" : sach.ViTri)</p>
+                                    <p class="mb-0"><strong>Trạng thái:</strong> Có sẵn @sach.SoCuonCoSan, đang mượn @sach.SoCuonDangMuon, đặt hẹn @sach.SoCuonDatCho</p>
+
+                                    <div class="book-actions mt-3">
+                                        <a asp-action="Details" asp-route-id="@sach.MaSach" class="btn btn-info text-white btn-sm">Chi tiết</a>
+
+                                        @if (Context.Session.GetString("VaiTro") == VaiTroHeThong.Admin || Context.Session.GetString("VaiTro") == VaiTroHeThong.ThuThu)
+                                        {
+                                            <a asp-action="Edit" asp-route-id="@sach.MaSach" class="btn btn-warning btn-sm">Sửa</a>
+                                            <a asp-action="Delete" asp-route-id="@sach.MaSach" class="btn btn-danger btn-sm btn-delete-confirm">Xoá</a>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

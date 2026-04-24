@@ -1,0 +1,150 @@
+﻿@model List<LibraryManagement.Models.Entities.ThongBao>
+
+@{
+    ViewData["Title"] = "Thông báo";
+    var role = Context.Session.GetString("VaiTro");
+}
+
+<div class="page-header">
+    <div class="page-header-title">
+        <h2>🔔 Thông báo hệ thống</h2>
+        <p>Quản lý thông báo gửi tới người dùng và theo dõi trạng thái đã đọc.</p>
+    </div>
+
+    @if (role == "Admin" || role == "ThuThu")
+    {
+        <div class="toolbar-group">
+            <a asp-action="Create" class="btn btn-primary">+ Gửi thông báo</a>
+            <form asp-action="SendOverdue" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-danger">Gửi nhắc nợ quá hạn</button>
+            </form>
+        </div>
+    }
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@if (role == "Admin" || role == "ThuThu")
+{
+    var danhSachTaiKhoan = ViewBag.DanhSachTaiKhoan as List<LibraryManagement.Models.Entities.TaiKhoan> ?? new();
+
+    <div class="data-panel mb-3">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Từ khóa</label>
+                <input type="text" name="keyword" value="@ViewBag.Keyword" class="form-control" placeholder="Nội dung, người nhận, email" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Người nhận</label>
+                <select name="maTaiKhoan" class="form-select">
+                    <option value="">Tất cả</option>
+                    @foreach (var taiKhoan in danhSachTaiKhoan)
+                    {
+                        var selected = ViewBag.MaTaiKhoan != null && taiKhoan.MaTaiKhoan == (int)ViewBag.MaTaiKhoan;
+                        <option value="@taiKhoan.MaTaiKhoan" selected="@selected">@taiKhoan.HoTen - @taiKhoan.Email</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Trạng thái</label>
+                <select name="status" class="form-select">
+                    <option value="" selected="@(ViewBag.Status == null)">Tất cả</option>
+                    <option value="read" selected="@(ViewBag.Status == "read")">Đã đọc</option>
+                    <option value="unread" selected="@(ViewBag.Status == "unread")">Chưa đọc</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">Lọc</button>
+            </div>
+        </form>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="empty-state">Chưa có thông báo nào.</div>
+}
+else
+{
+    <div class="data-panel">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Mã</th>
+                        @if (role == "Admin" || role == "ThuThu")
+                        {
+                            <th>Người nhận</th>
+                            <th>Email</th>
+                        }
+                        <th>Nội dung</th>
+                        <th>Ngày gửi</th>
+                        <th>Trạng thái</th>
+                        <th>Chức năng</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr class="@(item.DaDoc ? "" : "table-warning")">
+                            <td>@item.MaThongBao</td>
+
+                            @if (role == "Admin" || role == "ThuThu")
+                            {
+                                <td>@item.TaiKhoan?.HoTen</td>
+                                <td>@item.TaiKhoan?.Email</td>
+                            }
+
+                            <td>
+                                @(item.NoiDung.Length > 80 ? item.NoiDung.Substring(0, 80) + "..." : item.NoiDung)
+                            </td>
+                            <td>@item.NgayGui.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                @if (item.DaDoc)
+                                {
+                                    <span class="status-chip status-active">Đã đọc</span>
+                                }
+                                else
+                                {
+                                    <span class="status-chip status-locked">Chưa đọc</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="table-actions">
+                                    <a asp-action="Details" asp-route-id="@item.MaThongBao" class="btn btn-info btn-sm text-white">Xem</a>
+
+                                    @if (role == "DocGia" && !item.DaDoc)
+                                    {
+                                        <form asp-action="MarkAsRead" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.MaThongBao" />
+                                            <button type="submit" class="btn btn-success btn-sm">Đánh dấu</button>
+                                        </form>
+                                    }
+
+                                    @if (role == "Admin" || role == "ThuThu")
+                                    {
+                                        <form asp-action="Delete" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.MaThongBao" />
+                                            <button type="submit" class="btn btn-danger btn-sm">Xoá</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

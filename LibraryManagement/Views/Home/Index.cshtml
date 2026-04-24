@@ -1,0 +1,310 @@
+@model LibraryManagement.Models.ViewModels.HomeViewModel
+@using LibraryManagement.Models.Enums
+
+@{
+    ViewData["Title"] = "Trang chủ";
+    var hoTen = Context.Session.GetString("HoTen");
+    var vaiTro = Context.Session.GetString("VaiTro");
+}
+
+<div class="library-home">
+    @if (Model.BanTinThuVien.Any())
+    {
+        <div class="news-ticker mb-4">
+            <div class="news-ticker-label">TIN MỚI</div>
+            <div class="news-ticker-track">
+                <div class="news-ticker-content">
+                    @foreach (var tin in Model.BanTinThuVien)
+                    {
+                        <span>@tin</span>
+                    }
+                    @foreach (var tin in Model.BanTinThuVien)
+                    {
+                        <span>@tin</span>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="hero-section mb-4">
+        <div class="hero-overlay">
+            <div class="hero-content">
+                <h1>📚 Không gian thư viện số hiện đại</h1>
+                <p>Xin chào <strong>@hoTen</strong> - khám phá kho sách, tra cứu nhanh và sử dụng hệ thống thư viện thông minh.</p>
+
+                <form class="search-bar mt-4" method="get" asp-controller="Book" asp-action="Index">
+                    <input type="text" name="keyword" placeholder="Tìm kiếm theo tên sách..." />
+                    <button type="submit">Tìm sách</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 align-items-stretch">
+        <div class="col-lg-4">
+            <div class="home-info-card h-100">
+                <h3>Chào mừng đến Thư viện Bách khoa Đà Nẵng</h3>
+                <p>
+                    Không gian thư viện hỗ trợ tra cứu sách, theo dõi lịch sử mượn, tiếp cận tài nguyên học thuật
+                    và cập nhật các thông tin mới từ Trường Đại học Bách khoa - Đại học Đà Nẵng.
+                </p>
+
+                <div class="quick-tags">
+                    @foreach (var theLoai in Model.TheLoaiNoiBat)
+                    {
+                        <span class="quick-tag">@theLoai.TenTheLoai (@theLoai.SoLuong)</span>
+                    }
+                </div>
+
+                <div class="mt-4">
+                    <a asp-controller="Book" asp-action="Index" class="btn btn-primary">Khám phá sách</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="home-highlight-card h-100">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="highlight-mini-card">
+                            <div class="mini-icon">📘</div>
+                            <h5>Kho sách đa dạng</h5>
+                            <p>Quản lý đầu sách theo thể loại, tác giả, vị trí và tình trạng.</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="highlight-mini-card">
+                            <div class="mini-icon">🕘</div>
+                            <h5>Lịch sử mượn rõ ràng</h5>
+                            <p>Theo dõi mượn trả, gia hạn và trạng thái phiếu một cách trực quan.</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="highlight-mini-card">
+                            <div class="mini-icon">🔔</div>
+                            <h5>Thông báo học vụ</h5>
+                            <p>Theo dõi các thông tin mới, nhắc hạn trả và cập nhật từ thư viện.</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="highlight-mini-card">
+                            <div class="mini-icon">📊</div>
+                            <h5>Báo cáo trực quan</h5>
+                            <p>Biểu đồ và thống kê giúp nắm nhanh hoạt động thư viện.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="home-news-panel mt-5 mb-4">
+        <div class="section-title mb-3">
+            <h3>📰 Tin cập nhật thư viện</h3>
+        </div>
+        @if (vaiTro == VaiTroHeThong.Admin || vaiTro == VaiTroHeThong.ThuThu)
+        {
+            <div class="mb-3">
+                <a asp-controller="News" asp-action="Index" class="btn btn-outline-primary">Quản lý tin tức</a>
+            </div>
+        }
+        <div class="row g-3">
+            @foreach (var tin in Model.TinNoiBat)
+            {
+                <div class="col-md-6 col-xl-3">
+                    <a asp-controller="News" asp-action="Details" asp-route-id="@tin.Id" class="news-card-link">
+                        <div class="news-card">
+                            <span class="news-badge">Cập nhật</span>
+                            <h5>@tin.Title</h5>
+                            <p>@tin.Summary</p>
+                            <span class="news-card-read">Đọc toàn bộ tin</span>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-xl-7">
+            <div class="home-reading-panel">
+                <div class="section-title mb-3">
+                    <h3>✨ Sách mới nổi bật</h3>
+                </div>
+                <div class="row g-3">
+                    @foreach (var sach in Model.SachMoiCapNhat)
+                    {
+                        <div class="col-md-6">
+                            <div class="reading-card">
+                                <div class="reading-card-cover">
+                                    @if (!string.IsNullOrWhiteSpace(sach.ImagePath))
+                                    {
+                                        <img src="@sach.ImagePath" alt="@sach.TenSach" />
+                                    }
+                                    else
+                                    {
+                                        <span class="reading-card-icon">📗</span>
+                                    }
+                                </div>
+                                <div>
+                                    <h5>@sach.TenSach</h5>
+                                    <p>Tác giả: @sach.TacGia</p>
+                                    <p>Thể loại: @(sach.TheLoai ?? "Đang cập nhật")</p>
+                                    <p>Năm XB: @(sach.NamXuatBan?.ToString() ?? "N/A")</p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-5">
+            <div class="home-reading-panel">
+                <div class="section-title mb-3">
+                    <h3>📌 Gợi ý nên đọc</h3>
+                </div>
+                <div class="recommended-stack">
+                    @foreach (var sach in Model.SachDeXuat)
+                    {
+                        <a asp-controller="Book" asp-action="Details" asp-route-id="@sach.MaSach" class="recommended-item">
+                            <div class="recommended-cover">
+                                @if (!string.IsNullOrWhiteSpace(sach.ImagePath))
+                                {
+                                    <img src="@sach.ImagePath" alt="@sach.TenSach" />
+                                }
+                                else
+                                {
+                                    <span class="recommended-mark">★</span>
+                                }
+                            </div>
+                            <div>
+                                <strong>@sach.TenSach</strong>
+                                <div>@sach.TacGia • @(sach.TheLoai ?? "Không phân loại")</div>
+                            </div>
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-title mt-5 mb-3">
+        <h3>🚀 Truy cập nhanh</h3>
+    </div>
+
+    <div class="home-quick-grid mb-5">
+        @if (vaiTro == VaiTroHeThong.Admin)
+        {
+            <div class="feature-card feature-card-book">
+                <div class="feature-card-top">
+                    <span class="feature-pill">Danh mục</span>
+                    <span class="feature-icon">📘</span>
+                </div>
+                <h5>Quản lý sách</h5>
+                <p>Thêm, sửa, xóa và tổ chức kho đầu sách với giao diện quản trị tập trung.</p>
+                <a asp-controller="Book" asp-action="Index" class="btn btn-primary">Truy cập</a>
+            </div>
+
+            <div class="feature-card feature-card-reader">
+                <div class="feature-card-top">
+                    <span class="feature-pill">Hồ sơ</span>
+                    <span class="feature-icon">👨‍🎓</span>
+                </div>
+                <h5>Độc giả</h5>
+                <p>Quản lý hồ sơ người đọc, dữ liệu sinh viên và trạng thái đang hoạt động.</p>
+                <a asp-controller="Reader" asp-action="Index" class="btn btn-success">Truy cập</a>
+            </div>
+
+            <div class="feature-card feature-card-borrow">
+                <div class="feature-card-top">
+                    <span class="feature-pill">Nghiệp vụ</span>
+                    <span class="feature-icon">🔄</span>
+                </div>
+                <h5>Mượn trả</h5>
+                <p>Xử lý nghiệp vụ mượn, trả, gia hạn và các tình huống phát sinh rõ ràng.</p>
+                <a asp-controller="Borrow" asp-action="Index" class="btn btn-warning">Truy cập</a>
+            </div>
+
+            <div class="feature-card feature-card-report">
+                <div class="feature-card-top">
+                    <span class="feature-pill">Phân tích</span>
+                    <span class="feature-icon">📊</span>
+                </div>
+                <h5>Báo cáo</h5>
+                <p>Theo dõi thống kê tổng quan, biểu đồ trực quan và xuất dữ liệu nhanh.</p>
+                <a asp-controller="Report" asp-action="Index" class="btn btn-dark">Truy cập</a>
+            </div>
+        }
+
+        @if (vaiTro == VaiTroHeThong.ThuThu)
+        {
+            <div class="feature-card feature-card-book">
+                <div class="feature-card-top">
+                    <span class="feature-pill">Danh mục</span>
+                    <span class="feature-icon">📘</span>
+                </div>
+                <h5>Quản lý sách</h5>
+                <p>Thêm, sửa, tra cứu và rà soát trạng thái từng đầu sách trong kho.</p>
+                <a asp-controller="Book" asp-action="Index" class="btn btn-primary">Truy cập</a>
+            </div>
+
+            <div class="feature-card feature-card-reader">
+                <div class="feature-card-top">
+                    <span class="feature-pill">Hồ sơ</span>
+                    <span class="feature-icon">👨‍🎓</span>
+                </div>
+                <h5>Độc giả</h5>
+                <p>Quản lý thông tin độc giả, thẻ thư viện và dữ liệu liên quan hằng ngày.</p>
+                <a asp-controller="Reader" asp-action="Index" class="btn btn-success">Truy cập</a>
+            </div>
+
+            <div class="feature-card feature-card-borrow">
+                <div class="feature-card-top">
+                    <span class="feature-pill">Nghiệp vụ</span>
+                    <span class="feature-icon">🔄</span>
+                </div>
+                <h5>Mượn trả</h5>
+                <p>Xử lý mượn sách, trả sách và gia hạn phiếu mượn với quy trình rõ ràng.</p>
+                <a asp-controller="Borrow" asp-action="Index" class="btn btn-warning">Truy cập</a>
+            </div>
+        }
+
+        @if (vaiTro == VaiTroHeThong.DocGia)
+        {
+            <div class="feature-card feature-card-book">
+                <div class="feature-card-top">
+                    <span class="feature-pill">Khám phá</span>
+                    <span class="feature-icon">📚</span>
+                </div>
+                <h5>Tra cứu sách</h5>
+                <p>Tìm kiếm theo tên sách, lọc thể loại và xem chi tiết nhanh trong kho sách.</p>
+                <a asp-controller="Book" asp-action="Index" class="btn btn-primary">Truy cập</a>
+            </div>
+
+            <div class="feature-card feature-card-borrow">
+                <div class="feature-card-top">
+                    <span class="feature-pill">Theo dõi</span>
+                    <span class="feature-icon">🕘</span>
+                </div>
+                <h5>Lịch sử mượn</h5>
+                <p>Xem phiếu mượn, hạn trả và trạng thái hiện tại trong một nơi duy nhất.</p>
+                <a asp-controller="Borrow" asp-action="History" class="btn btn-success">Truy cập</a>
+            </div>
+
+            <div class="feature-card feature-card-report">
+                <div class="feature-card-top">
+                    <span class="feature-pill">Nhắc nhở</span>
+                    <span class="feature-icon">🔔</span>
+                </div>
+                <h5>Thông báo</h5>
+                <p>Xem thông báo cá nhân và các nhắc nhở mới nhất từ thư viện số.</p>
+                <a asp-controller="Notification" asp-action="Index" class="btn btn-dark">Truy cập</a>
+            </div>
+        }
+    </div>
+</div>

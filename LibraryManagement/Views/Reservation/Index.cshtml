@@ -1,0 +1,80 @@
+@model List<LibraryManagement.Models.ViewModels.ReservationListItemViewModel>
+@using LibraryManagement.Models.Enums
+
+@{
+    ViewData["Title"] = "Đặt hẹn mượn";
+}
+
+<div class="reservation-page">
+    <div class="page-header mb-4">
+        <div>
+            <h2 class="fw-bold text-primary mb-1">📅 Lịch đặt hẹn mượn sách</h2>
+            <p class="text-muted mb-0">Theo dõi các yêu cầu đặt hẹn mượn sách của bạn.</p>
+        </div>
+        <a asp-controller="Book" asp-action="Index" class="btn btn-outline-primary">Tra cứu thêm sách</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-warning">Bạn chưa có lịch hẹn mượn sách nào.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Sách</th>
+                        <th>Ngày hẹn</th>
+                        <th>Thẻ thư viện</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    @if (!string.IsNullOrWhiteSpace(item.ImagePath))
+                                    {
+                                        <img src="@item.ImagePath" alt="@item.TenSach" class="reservation-book-thumb" />
+                                    }
+                                    else
+                                    {
+                                        <div class="reservation-book-thumb reservation-book-thumb-placeholder">📘</div>
+                                    }
+                                    <div>
+                                        <div class="fw-semibold">@item.TenSach</div>
+                                        <div class="text-muted small">Tác giả: @item.TacGia</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@item.NgayHen.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                Mã thẻ: @item.MaThe
+                                <div class="text-muted small">Hết hạn: @item.NgayHetHanThe.ToString("dd/MM/yyyy")</div>
+                            </td>
+                            <td>
+                                <span class="reservation-status reservation-status-@item.TrangThai.ToLowerInvariant()">@item.TrangThai</span>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <a asp-controller="Book" asp-action="Details" asp-route-id="@item.MaSach" class="btn btn-info btn-sm text-white">Xem sách</a>
+                                    @if (item.CoTheHuy)
+                                    {
+                                        <form asp-action="Cancel" asp-route-id="@item.MaDatCho" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-danger btn-sm">Huỷ hẹn</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

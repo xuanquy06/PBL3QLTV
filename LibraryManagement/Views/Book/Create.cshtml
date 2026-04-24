@@ -1,0 +1,72 @@
+@model LibraryManagement.Models.Entities.Sach
+
+@{
+    ViewData["Title"] = "Thêm sách";
+}
+
+<h2 class="fw-bold text-primary mb-4">➕ Thêm sách mới</h2>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="TenSach" class="form-label">Tên sách</label>
+            <input asp-for="TenSach" class="form-control" />
+            <span asp-validation-for="TenSach" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="TacGia" class="form-label">Tác giả</label>
+            <input asp-for="TacGia" class="form-control" />
+            <span asp-validation-for="TacGia" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="TheLoai" class="form-label">Thể loại</label>
+            <input asp-for="TheLoai" class="form-control" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="NhaXuatBan" class="form-label">Nhà xuất bản</label>
+            <input asp-for="NhaXuatBan" class="form-control" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="NamXuatBan" class="form-label">Năm xuất bản</label>
+            <input asp-for="NamXuatBan" class="form-control" type="number" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="ViTri" class="form-label">Vị trí</label>
+            <input asp-for="ViTri" class="form-control" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="SoLuongNhap" class="form-label">Số lượng quyển</label>
+            <input asp-for="SoLuongNhap" class="form-control" type="number" min="1" />
+            <span asp-validation-for="SoLuongNhap" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label for="imageFile" class="form-label">Ảnh bìa sách</label>
+            <input id="imageFile" name="imageFile" class="form-control" type="file" accept=".jpg,.jpeg,.png,.webp" />
+            <div id="bookImagePasteHint" class="form-text">
+                Chấp nhận JPG, PNG, WEBP. Bạn cũng có thể copy ảnh rồi bấm <code>Ctrl+V</code> ngay trên trang này.
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Xem trước ảnh bìa</label>
+            <div id="bookImagePreview" class="border rounded p-3 bg-light text-center" style="min-height: 180px;">
+                <div class="text-muted">Chưa có ảnh bìa</div>
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Lưu</button>
+    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/book.js" asp-append-version="true"></script>
+}

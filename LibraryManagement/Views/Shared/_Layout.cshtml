@@ -1,0 +1,144 @@
+@using LibraryManagement.Models.Enums
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - LibraryManagement</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+</head>
+<body>
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+        var currentRole = Context.Session.GetString("VaiTro") ?? string.Empty;
+        var currentUser = Context.Session.GetString("HoTen") ?? string.Empty;
+        string ActiveMenu(string controller) => string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) ? "active" : string.Empty;
+    }
+
+    @if (Context.Session.GetInt32("MaTaiKhoan") != null)
+    {
+        <nav class="navbar navbar-expand-xl navbar-custom">
+            <div class="container-fluid px-4 navbar-shell">
+                <a class="navbar-brand brand-custom" asp-controller="Home" asp-action="Index">
+                    <span class="brand-icon">📚</span>
+                    <span class="brand-text-wrap">
+                        <span class="brand-title">LibraryManagement</span>
+                        <span class="brand-subtitle">Hệ thống thư viện số</span>
+                    </span>
+                </a>
+
+                <button class="navbar-toggler navbar-toggler-custom" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <div class="navbar-nav nav-menu-cluster me-auto align-items-xl-center">
+                        <a class="nav-link menu-link @ActiveMenu("Home")" asp-controller="Home" asp-action="Index">Trang chủ</a>
+
+                        @if (currentRole == VaiTroHeThong.Admin)
+                        {
+                            <a class="nav-link menu-link @ActiveMenu("Book")" asp-controller="Book" asp-action="Index">Sách</a>
+                            <a class="nav-link menu-link @ActiveMenu("Reader")" asp-controller="Reader" asp-action="Index">Độc giả</a>
+                            <a class="nav-link menu-link @ActiveMenu("Staff")" asp-controller="Staff" asp-action="Index">Nhân viên</a>
+                            <a class="nav-link menu-link @ActiveMenu("LibraryCard")" asp-controller="LibraryCard" asp-action="Index">Thẻ thư viện</a>
+                            <a class="nav-link menu-link @ActiveMenu("Borrow")" asp-controller="Borrow" asp-action="Index">Mượn trả</a>
+                            <a class="nav-link menu-link @ActiveMenu("Reservation")" asp-controller="Reservation" asp-action="Manage">Đặt hẹn</a>
+                            <a class="nav-link menu-link @ActiveMenu("Report")" asp-controller="Report" asp-action="Index">Báo cáo</a>
+                            <a class="nav-link menu-link @ActiveMenu("Notification")" asp-controller="Notification" asp-action="Index">Thông báo</a>
+                            <a class="nav-link menu-link @ActiveMenu("News")" asp-controller="News" asp-action="Index">Tin tức</a>
+                        }
+
+                        @if (currentRole == VaiTroHeThong.ThuThu)
+                        {
+                            <a class="nav-link menu-link @ActiveMenu("Book")" asp-controller="Book" asp-action="Index">Sách</a>
+                            <a class="nav-link menu-link @ActiveMenu("Reader")" asp-controller="Reader" asp-action="Index">Độc giả</a>
+                            <a class="nav-link menu-link @ActiveMenu("LibraryCard")" asp-controller="LibraryCard" asp-action="Index">Thẻ thư viện</a>
+                            <a class="nav-link menu-link @ActiveMenu("Borrow")" asp-controller="Borrow" asp-action="Index">Mượn trả</a>
+                            <a class="nav-link menu-link @ActiveMenu("Reservation")" asp-controller="Reservation" asp-action="Manage">Đặt hẹn</a>
+                            <a class="nav-link menu-link @ActiveMenu("Notification")" asp-controller="Notification" asp-action="Index">Thông báo</a>
+                            <a class="nav-link menu-link @ActiveMenu("News")" asp-controller="News" asp-action="Index">Tin tức</a>
+                        }
+
+                        @if (currentRole == VaiTroHeThong.DocGia)
+                        {
+                            <a class="nav-link menu-link @ActiveMenu("Book")" asp-controller="Book" asp-action="Index">Tra cứu sách</a>
+                            <a class="nav-link menu-link @ActiveMenu("Reservation")" asp-controller="Reservation" asp-action="Index">Đặt hẹn mượn</a>
+                            <a class="nav-link menu-link @ActiveMenu("Borrow")" asp-controller="Borrow" asp-action="History">Lịch sử mượn</a>
+                            <a class="nav-link menu-link @ActiveMenu("Notification")" asp-controller="Notification" asp-action="Index">Thông báo</a>
+                            <a class="nav-link menu-link @ActiveMenu("News")" asp-controller="News" asp-action="Index">Tin tức</a>
+                        }
+                    </div>
+
+                    <div class="header-user-box">
+                        <div class="account-pill">
+                            <span class="account-avatar">@currentUser.FirstOrDefault().ToString().ToUpperInvariant()</span>
+                            <div class="account-meta">
+                                <span class="account-name">@currentUser</span>
+                                <span class="account-role">@currentRole</span>
+                            </div>
+                        </div>
+
+                        <div class="header-actions">
+                            <a asp-controller="Account" asp-action="ChangePassword" class="header-action-btn">Đổi mật khẩu</a>
+                            <a asp-controller="Account" asp-action="Logout" class="logout-btn">Đăng xuất</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    }
+
+    <main class="page-shell">
+        <div class="container-fluid page-container px-3 px-lg-4">
+            <div class="content-panel">
+                @RenderBody()
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer-custom">
+        <div class="container-fluid footer-shell">
+            <div class="footer-grid">
+                <div class="footer-brand-block">
+                    <div class="footer-brand-title">Thư viện Bách khoa Đà Nẵng</div>
+                    <p class="footer-brand-copy">
+                        Không gian hỗ trợ tra cứu, mượn trả tài liệu và cập nhật thông tin học thuật cho sinh viên, giảng viên và cán bộ nhà trường.
+                    </p>
+                </div>
+
+                <div class="footer-info-block">
+                    <div class="footer-info-title">Liên hệ hỗ trợ</div>
+                    <ul class="footer-info-list">
+                        <li><strong>Hotline:</strong> 0236 3 739 694</li>
+                        <li><strong>Email:</strong> thuvien@dut.udn.vn</li>
+                        <li><strong>Giờ mở cửa:</strong> 07:30 - 17:00, Thứ 2 - Thứ 7</li>
+                    </ul>
+                </div>
+
+                <div class="footer-info-block">
+                    <div class="footer-info-title">Thông tin thư viện</div>
+                    <ul class="footer-info-list">
+                        <li><strong>Địa chỉ:</strong> 54 Nguyễn Lương Bằng, Liên Chiểu, Đà Nẵng</li>
+                        <li><strong>Hỗ trợ:</strong> Tra cứu tài liệu, nội quy, tin tức thư viện</li>
+                        <li><strong>Hệ thống:</strong> LibraryManagement 2026</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>© 2026 LibraryManagement</span>
+                <span>Hệ thống quản lý thư viện dành cho Đại học Bách khoa - Đại học Đà Nẵng</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

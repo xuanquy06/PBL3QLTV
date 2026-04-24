@@ -1,0 +1,69 @@
+@model LibraryManagement.Models.ViewModels.ReservationCreateViewModel
+
+@{
+    ViewData["Title"] = "Tạo lịch hẹn mượn";
+}
+
+<div class="reservation-create-page">
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-4">
+            <div class="reservation-book-card">
+                <div class="reservation-book-cover">
+                    @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
+                    {
+                        <img src="@Model.ImagePath" alt="@Model.TenSach" class="reservation-book-cover-image" />
+                    }
+                    else
+                    {
+                        <div class="reservation-book-cover-placeholder">📘</div>
+                    }
+                </div>
+                <div class="reservation-book-body">
+                    <h4 class="mb-2">@Model.TenSach</h4>
+                    <p class="text-muted mb-2">Tác giả: @Model.TacGia</p>
+                    <p class="text-muted mb-0">Thẻ thư viện: #@Model.MaThe</p>
+                    <p class="text-muted mb-0">Hạn thẻ: @Model.NgayHetHanThe.ToString("dd/MM/yyyy")</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="content-card">
+                <h2 class="fw-bold text-primary mb-3">📅 Tạo lịch hẹn mượn sách</h2>
+                <p class="text-muted mb-4">Chọn ngày bạn dự kiến đến thư viện để làm thủ tục mượn sách.</p>
+
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="MaSach" />
+                    <input type="hidden" asp-for="TenSach" />
+                    <input type="hidden" asp-for="TacGia" />
+                    <input type="hidden" asp-for="ImagePath" />
+                    <input type="hidden" asp-for="MaThe" />
+                    <input type="hidden" asp-for="NgayHetHanThe" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="NgayHen" class="form-label">Ngày hẹn nhận sách</label>
+                        <input asp-for="NgayHen" class="form-control" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="NgayHen" class="text-danger"></span>
+                    </div>
+
+                    <div class="reservation-note">
+                        Sau khi gửi yêu cầu, thư viện sẽ ghi nhận lịch hẹn với trạng thái chờ xử lý.
+                    </div>
+
+                    <div class="mt-4 d-flex gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-primary">Xác nhận đặt hẹn</button>
+                        <a asp-controller="Book" asp-action="Details" asp-route-id="@Model.MaSach" class="btn btn-secondary">Quay lại sách</a>
+                        <a asp-action="Index" class="btn btn-outline-primary">Xem lịch hẹn của tôi</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

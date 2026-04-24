@@ -1,0 +1,212 @@
+@model LibraryManagement.Models.ViewModels.ReportViewModel
+
+@{
+    ViewData["Title"] = "Báo cáo thống kê";
+}
+
+<div class="report-hero mb-4">
+    <div class="report-hero-copy">
+        <span class="report-eyebrow">Dashboard</span>
+        <h2>📊 Báo cáo thống kê hệ thống</h2>
+        <p>Theo dõi nhịp vận hành thư viện qua các chỉ số cốt lõi, biểu đồ trực quan và các bộ lọc thời gian nhanh.</p>
+        <div class="report-filter-caption mt-3">Bộ lọc hiện tại: @Model.MoTaBoLoc</div>
+    </div>
+    <div class="report-hero-glow"></div>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="card report-filter-card shadow-sm border-0 rounded-4 mb-4">
+    <div class="card-body">
+        <div class="report-preset-row mb-3">
+            <a asp-action="Index" asp-route-preset="7days" class="report-preset-chip @(Model.Preset == "7days" ? "active" : string.Empty)">7 ngày</a>
+            <a asp-action="Index" asp-route-preset="30days" class="report-preset-chip @(Model.Preset == "30days" ? "active" : string.Empty)">30 ngày</a>
+            <a asp-action="Index" asp-route-preset="month" class="report-preset-chip @(Model.Preset == "month" ? "active" : string.Empty)">Tháng này</a>
+            <a asp-action="Index" asp-route-preset="year" class="report-preset-chip @(Model.Preset == "year" ? "active" : string.Empty)">Năm nay</a>
+        </div>
+
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Từ ngày</label>
+                <input type="date" name="tuNgay" value="@Model.TuNgay?.ToString("yyyy-MM-dd")" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Đến ngày</label>
+                <input type="date" name="denNgay" value="@Model.DenNgay?.ToString("yyyy-MM-dd")" class="form-control" />
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">Lọc báo cáo</button>
+                <a asp-action="ExportCsv" asp-route-tuNgay="@Model.TuNgay?.ToString("yyyy-MM-dd")" asp-route-denNgay="@Model.DenNgay?.ToString("yyyy-MM-dd")" asp-route-preset="@Model.Preset" class="btn btn-success w-100">Xuất CSV</a>
+                <a asp-action="Index" class="btn btn-outline-secondary w-100">Đặt lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card report-stat-card report-stat-card-primary border-0 rounded-4">
+            <div class="card-body">
+                <span class="report-stat-kicker">Danh mục</span>
+                <h5>Tổng đầu sách</h5>
+                <h2>@Model.TongSoSach</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card report-stat-card report-stat-card-success border-0 rounded-4">
+            <div class="card-body">
+                <span class="report-stat-kicker">Tồn kho</span>
+                <h5>Tổng cuốn sách</h5>
+                <h2>@Model.TongSoCuonSach</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card report-stat-card report-stat-card-warning border-0 rounded-4">
+            <div class="card-body">
+                <span class="report-stat-kicker">Người dùng</span>
+                <h5>Tổng độc giả</h5>
+                <h2>@Model.TongSoDocGia</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card report-stat-card report-stat-card-info border-0 rounded-4">
+            <div class="card-body">
+                <span class="report-stat-kicker">Vận hành</span>
+                <h5>Tổng nhân viên</h5>
+                <h2>@Model.TongSoNhanVien</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card report-status-card shadow-sm border-0 rounded-4">
+            <div class="card-body">
+                <div class="report-status-icon">📚</div>
+                <h5>Phiếu đang mượn</h5>
+                <h3 class="text-primary">@Model.TongPhieuDangMuon</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card report-status-card shadow-sm border-0 rounded-4">
+            <div class="card-body">
+                <div class="report-status-icon">✅</div>
+                <h5>Phiếu đã trả</h5>
+                <h3 class="text-success">@Model.TongPhieuDaTra</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card report-status-card shadow-sm border-0 rounded-4">
+            <div class="card-body">
+                <div class="report-status-icon">⏰</div>
+                <h5>Phiếu quá hạn</h5>
+                <h3 class="text-danger">@Model.TongPhieuQuaHan</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card report-fine-card shadow-sm border-0 rounded-4 mb-4">
+    <div class="card-body">
+        <div>
+            <span class="report-stat-kicker">Tài chính</span>
+            <h4 class="fw-bold text-danger">💰 Tổng tiền phạt chưa thanh toán</h4>
+        </div>
+        <h2>@Model.TongTienPhatChuaThanhToan.ToString("N0") VNĐ</h2>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="card report-chart-card shadow-sm border-0 rounded-4 h-100">
+            <div class="card-body">
+                <h4 class="fw-bold mb-3">📈 Biểu đồ cột tổng quan</h4>
+                <canvas id="barChart" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card report-chart-card shadow-sm border-0 rounded-4 h-100">
+            <div class="card-body">
+                <h4 class="fw-bold mb-3">🥧 Biểu đồ trạng thái phiếu mượn</h4>
+                <canvas id="pieChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card report-table-card shadow-sm border-0 rounded-4">
+    <div class="card-body">
+        <h4 class="fw-bold mb-3">🔥 Top 10 sách được mượn nhiều</h4>
+
+        @if (!Model.TopSachMuonNhieu.Any())
+        {
+            <div class="alert alert-warning mb-0">Chưa có dữ liệu mượn sách.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Mã sách</th>
+                            <th>Tên sách</th>
+                            <th>Tác giả</th>
+                            <th>Số lượt mượn</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var stt = 1;
+                        }
+                        @foreach (var item in Model.TopSachMuonNhieu)
+                        {
+                            <tr>
+                                <td>@stt</td>
+                                <td>@item.MaSach</td>
+                                <td>@item.TenSach</td>
+                                <td>@item.TacGia</td>
+                                <td>@item.SoLuotMuon</td>
+                            </tr>
+                            stt++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const reportData = {
+            tongSoSach: @Model.TongSoSach,
+            tongSoCuonSach: @Model.TongSoCuonSach,
+            tongSoDocGia: @Model.TongSoDocGia,
+            tongSoNhanVien: @Model.TongSoNhanVien,
+            tongPhieuDangMuon: @Model.TongPhieuDangMuon,
+            tongPhieuDaTra: @Model.TongPhieuDaTra,
+            tongPhieuQuaHan: @Model.TongPhieuQuaHan
+        };
+    </script>
+
+    <script src="~/js/report.js" asp-append-version="true"></script>
+}

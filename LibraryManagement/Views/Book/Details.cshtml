@@ -1,0 +1,194 @@
+@model LibraryManagement.Models.ViewModels.BookDetailsViewModel
+@using LibraryManagement.Models.Enums
+
+@{
+    ViewData["Title"] = "Chi tiết sách";
+    var sach = Model.Sach;
+    var summary = Model.RatingSummary;
+}
+
+<div class="book-detail-page">
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-5">
+            <div class="detail-book-cover">
+                <div class="detail-book-stage">
+                    @if (!string.IsNullOrWhiteSpace(sach.ImagePath))
+                    {
+                        <img src="@sach.ImagePath" alt="@sach.TenSach" class="detail-book-image" />
+                    }
+                    else
+                    {
+                        <div class="detail-book-icon">📚</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="detail-info-box">
+                <div class="detail-heading">
+                    <h2 class="detail-title">@sach.TenSach</h2>
+                    <div class="detail-inline-tags">
+                        <span class="detail-chip">Mã #@sach.MaSach</span>
+                        @if (!string.IsNullOrWhiteSpace(sach.TheLoai))
+                        {
+                            <span class="detail-chip detail-chip-soft">@sach.TheLoai</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="detail-meta-grid">
+                    <div class="detail-meta-item">
+                        <span class="detail-meta-label">Tác giả</span>
+                        <strong>@sach.TacGia</strong>
+                    </div>
+                    <div class="detail-meta-item">
+                        <span class="detail-meta-label">Nhà xuất bản</span>
+                        <strong>@(string.IsNullOrWhiteSpace(sach.NhaXuatBan) ? "Chưa cập nhật" : sach.NhaXuatBan)</strong>
+                    </div>
+                    <div class="detail-meta-item">
+                        <span class="detail-meta-label">Năm xuất bản</span>
+                        <strong>@(sach.NamXuatBan.HasValue ? sach.NamXuatBan.ToString() : "Chưa cập nhật")</strong>
+                    </div>
+                    <div class="detail-meta-item">
+                        <span class="detail-meta-label">Vị trí</span>
+                        <strong>@(string.IsNullOrWhiteSpace(sach.ViTri) ? "Chưa cập nhật" : sach.ViTri)</strong>
+                    </div>
+                    <div class="detail-meta-item">
+                        <span class="detail-meta-label">Số lượng</span>
+                        <strong>@sach.TongSoCuon quyển</strong>
+                    </div>
+                    <div class="detail-meta-item">
+                        <span class="detail-meta-label">Trạng thái</span>
+                        <strong>Có sẵn @sach.SoCuonCoSan, đang mượn @sach.SoCuonDangMuon, đặt hẹn @sach.SoCuonDatCho</strong>
+                    </div>
+                </div>
+
+                <div class="detail-description mt-4">
+                    <h5>Giới thiệu sách</h5>
+                    <p>
+                        Đây là đầu sách hiện có trong thư viện, phục vụ cho nhu cầu học tập, nghiên cứu và tra cứu thông tin.
+                        Người dùng có thể xem thông tin chi tiết của sách, theo dõi thể loại, tác giả, nhà xuất bản và vị trí lưu trữ.
+                    </p>
+                </div>
+
+                <div class="book-rating-panel mt-4">
+                    <div class="book-rating-summary">
+                        <div class="book-rating-overview">
+                            <div class="book-rating-score">@summary.DiemTrungBinh.ToString("0.0")</div>
+                            <div class="book-rating-stars" aria-label="Điểm trung bình">
+                                @for (var i = 1; i <= 5; i++)
+                                {
+                                    <span class="@(i <= Math.Round(summary.DiemTrungBinh, MidpointRounding.AwayFromZero) ? "filled" : string.Empty)">★</span>
+                                }
+                            </div>
+                            <div class="book-rating-count">@summary.TongDanhGia đánh giá</div>
+                        </div>
+
+                        <div class="book-rating-distribution">
+                            @for (var star = 5; star >= 1; star--)
+                            {
+                                var count = summary.PhanBoSoSao.TryGetValue(star, out var value) ? value : 0;
+                                var percentage = summary.TongDanhGia == 0 ? 0 : (count * 100.0 / summary.TongDanhGia);
+
+                                <div class="rating-bar-row">
+                                    <span class="rating-bar-label">@star sao</span>
+                                    <div class="rating-bar-track">
+                                        <div class="rating-bar-fill" style="width:@percentage.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                                    </div>
+                                    <span class="rating-bar-value">@count</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <form asp-controller="Book" asp-action="SubmitReview" method="post" class="book-review-form mt-4">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="ReviewForm.MaSach" />
+
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                            <h5 class="mb-0">Đánh giá và bình luận</h5>
+                            <span class="text-muted small">Mỗi tài khoản có thể cập nhật lại đánh giá của mình.</span>
+                        </div>
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                        <div class="star-input-group mb-3">
+                            @for (var star = 5; star >= 1; star--)
+                            {
+                                var inputId = $"star-{star}";
+                                <input type="radio" asp-for="ReviewForm.SoSao" value="@star" id="@inputId" />
+                                <label for="@inputId" title="@star sao">★</label>
+                            }
+                        </div>
+                        <span asp-validation-for="ReviewForm.SoSao" class="text-danger d-block mb-2"></span>
+
+                        <div class="mb-3">
+                            <label asp-for="ReviewForm.NoiDung" class="form-label">Bình luận</label>
+                            <textarea asp-for="ReviewForm.NoiDung" class="form-control" rows="4" placeholder="Chia sẻ cảm nhận của bạn về cuốn sách này"></textarea>
+                            <span asp-validation-for="ReviewForm.NoiDung" class="text-danger"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Gửi đánh giá</button>
+                    </form>
+
+                    <div class="book-review-list mt-4">
+                        <h5 class="mb-3">Nhận xét gần đây</h5>
+
+                        @if (!Model.Reviews.Any())
+                        {
+                            <div class="empty-state">Chưa có đánh giá nào cho cuốn sách này.</div>
+                        }
+                        else
+                        {
+                            @foreach (var review in Model.Reviews)
+                            {
+                                <div class="review-card">
+                                    <div class="review-card-header">
+                                        <div>
+                                            <div class="review-author">@review.HoTen</div>
+                                            <div class="review-meta">@review.VaiTro · @(review.NgayCapNhat ?? review.NgayTao).ToString("dd/MM/yyyy HH:mm")</div>
+                                        </div>
+                                        <div class="review-stars">
+                                            @for (var i = 1; i <= 5; i++)
+                                            {
+                                                <span class="@(i <= review.SoSao ? "filled" : string.Empty)">★</span>
+                                            }
+                                        </div>
+                                    </div>
+
+                                    @if (!string.IsNullOrWhiteSpace(review.NoiDung))
+                                    {
+                                        <p class="review-content">@review.NoiDung</p>
+                                    }
+                                    else
+                                    {
+                                        <p class="review-content text-muted">Người dùng này chỉ đánh giá sao, chưa để lại bình luận.</p>
+                                    }
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2 flex-wrap">
+                    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+
+                    @if (Context.Session.GetString("VaiTro") == VaiTroHeThong.DocGia)
+                    {
+                        <a asp-controller="Reservation" asp-action="Create" asp-route-maSach="@sach.MaSach" class="btn btn-primary">Đặt hẹn mượn</a>
+                    }
+
+                    @if (Context.Session.GetString("VaiTro") == VaiTroHeThong.Admin || Context.Session.GetString("VaiTro") == VaiTroHeThong.ThuThu)
+                    {
+                        <a asp-action="Edit" asp-route-id="@sach.MaSach" class="btn btn-warning">Sửa sách</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
